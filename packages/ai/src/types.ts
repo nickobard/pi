@@ -903,6 +903,14 @@ export interface Model<TApi extends Api> extends BaseModel<TApi> {
 	promptCache?: ModelPromptCache;
 	contextWindow: number;
 	maxTokens: number;
+	/** Fixed token margin left unused when fitting an output limit into the context window. */
+	contextSafetyTokens?: number;
+	/** Proportional margin applied to the estimated input when fitting an output limit. */
+	contextSafetyRatio?: number;
+	/** Below this much remaining room, use the fixed context margin instead of the ratio margin. */
+	minOutputWithRatioMargin?: number;
+	/** Minimum value sent as the output token limit after fitting it to the context window. */
+	minMaxTokens?: number;
 	/** Default sampling parameters for this model. See {@link StreamOptions.samplingParams}; per-request keys override these. */
 	samplingParams?: SamplingParams;
 	/** Sampling parameter overrides selected by the effective pi thinking level. */
