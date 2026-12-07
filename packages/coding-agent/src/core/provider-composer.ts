@@ -215,6 +215,10 @@ function applyModelOverride(model: Model<Api>, override: ModelsJsonModelOverride
 		promptCache: override.promptCache ? { ...model.promptCache, ...override.promptCache } : model.promptCache,
 		contextWindow: override.contextWindow ?? model.contextWindow,
 		maxTokens: override.maxTokens ?? model.maxTokens,
+		contextSafetyTokens: override.contextSafetyTokens ?? model.contextSafetyTokens,
+		contextSafetyRatio: override.contextSafetyRatio ?? model.contextSafetyRatio,
+		minOutputWithRatioMargin: override.minOutputWithRatioMargin ?? model.minOutputWithRatioMargin,
+		minMaxTokens: override.minMaxTokens ?? model.minMaxTokens,
 		samplingParams: override.samplingParams
 			? { ...model.samplingParams, ...override.samplingParams }
 			: model.samplingParams,
@@ -260,6 +264,10 @@ function modelFromJson(
 		promptCache: definition.promptCache,
 		contextWindow: definition.contextWindow ?? 128000,
 		maxTokens: definition.maxTokens ?? 16384,
+		contextSafetyTokens: definition.contextSafetyTokens,
+		contextSafetyRatio: definition.contextSafetyRatio,
+		minOutputWithRatioMargin: definition.minOutputWithRatioMargin,
+		minMaxTokens: definition.minMaxTokens,
 		samplingParams: definition.samplingParams,
 		samplingParamsByThinkingLevel: definition.samplingParamsByThinkingLevel,
 		headers: undefined,

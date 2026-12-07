@@ -44,7 +44,20 @@ const ModelFieldDescriptions = {
 	reasoning: "Whether the model supports thinking.",
 	contextWindow: "Context window in tokens.",
 	maxTokens: "Maximum output tokens.",
+	contextSafetyTokens: "Fixed token margin left unused when fitting an output limit into the context window.",
+	contextSafetyRatio: "Proportional margin applied to the estimated input when fitting an output limit.",
+	minOutputWithRatioMargin:
+		"Below this much remaining room, use the fixed context margin instead of the ratio margin.",
+	minMaxTokens: "Minimum value sent as the output token limit after fitting it to the context window.",
 } as const;
+
+const ContextSafetyTokensSchema = Type.Number({ minimum: 0, description: ModelFieldDescriptions.contextSafetyTokens });
+const ContextSafetyRatioSchema = Type.Number({ minimum: 0, description: ModelFieldDescriptions.contextSafetyRatio });
+const MinOutputWithRatioMarginSchema = Type.Number({
+	minimum: 0,
+	description: ModelFieldDescriptions.minOutputWithRatioMargin,
+});
+const MinMaxTokensSchema = Type.Number({ minimum: 1, description: ModelFieldDescriptions.minMaxTokens });
 
 const ModelDefinitionSchema = Type.Object({
 	id: Type.String({ minLength: 1, description: "Model ID sent to the API." }),
@@ -63,6 +76,10 @@ const ModelDefinitionSchema = Type.Object({
 	maxTokens: Type.Optional(
 		Type.Number({ exclusiveMinimum: 0, default: 16384, description: ModelFieldDescriptions.maxTokens }),
 	),
+	contextSafetyTokens: Type.Optional(ContextSafetyTokensSchema),
+	contextSafetyRatio: Type.Optional(ContextSafetyRatioSchema),
+	minOutputWithRatioMargin: Type.Optional(MinOutputWithRatioMarginSchema),
+	minMaxTokens: Type.Optional(MinMaxTokensSchema),
 	samplingParams: Type.Optional(SamplingParamsFieldSchema),
 	samplingParamsByThinkingLevel: Type.Optional(SamplingParamsByThinkingLevelSchema),
 	headers: Type.Optional(HeadersSchema),
@@ -81,6 +98,10 @@ const ModelOverrideSchema = Type.Object({
 		Type.Number({ exclusiveMinimum: 0, description: ModelFieldDescriptions.contextWindow }),
 	),
 	maxTokens: Type.Optional(Type.Number({ exclusiveMinimum: 0, description: ModelFieldDescriptions.maxTokens })),
+	contextSafetyTokens: Type.Optional(ContextSafetyTokensSchema),
+	contextSafetyRatio: Type.Optional(ContextSafetyRatioSchema),
+	minOutputWithRatioMargin: Type.Optional(MinOutputWithRatioMarginSchema),
+	minMaxTokens: Type.Optional(MinMaxTokensSchema),
 	samplingParams: Type.Optional(SamplingParamsFieldSchema),
 	samplingParamsByThinkingLevel: Type.Optional(SamplingParamsByThinkingLevelSchema),
 	headers: Type.Optional(HeadersSchema),
