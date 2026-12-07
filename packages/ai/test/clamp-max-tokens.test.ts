@@ -1,14 +1,27 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { clampMaxTokensToContext } from "../src/api/simple-options.ts";
-import { getModel } from "../src/compat.ts";
-import type { AssistantMessage, Model } from "../src/types.ts";
+import type { Api, AssistantMessage, Model, ModelThinkingLevel } from "../src/types.ts";
 import { normalizeContext } from "../src/utils/transcript.ts";
+
+vi.mock("../src/models.ts", () => ({
+	clampThinkingLevel: (_model: Model<Api>, level: ModelThinkingLevel) => level,
+}));
 
 const WINDOW = 1_048_576;
 
 function modelWith(maxTokens: number, contextWindow = WINDOW): Model<"openai-completions"> {
-	const { compat: _compat, ...base } = getModel("openai", "gpt-4o-mini")!;
-	return { ...base, api: "openai-completions", contextWindow, maxTokens };
+	return {
+		id: "test-model",
+		name: "Test Model",
+		api: "openai-completions",
+		provider: "test",
+		baseUrl: "https://example.com/v1",
+		reasoning: false,
+		input: ["text"],
+		cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+		contextWindow,
+		maxTokens,
+	};
 }
 
 // The last assistant usage anchors the estimate, so the estimated input is exactly `inputTokens`.
@@ -67,5 +80,19 @@ describe("clampMaxTokensToContext", () => {
 
 	it("sends 1 token when the input already exceeds the window", () => {
 		expect(clampMaxTokensToContext(modelWith(943_718), contextWithInput(1_050_000), 943_718)).toBe(1);
+	});
+
+	it("uses per-model safety settings to preserve output room for small context windows", () => {
+		const model = {
+			...modelWith(9_999_999, 5_056),
+			contextSafetyTokens: 0,
+			contextSafetyRatio: 0,
+		};
+		expect(clampMaxTokensToContext(model, contextWithInput(859), 9_999_999)).toBe(4_197);
+	});
+
+	it("uses per-model minimums when the estimated prompt exceeds the context window", () => {
+		const model = { ...modelWith(9_999_999), minMaxTokens: 64 };
+		expect(clampMaxTokensToContext(model, contextWithInput(1_050_000), 9_999_999)).toBe(64);
 	});
 });

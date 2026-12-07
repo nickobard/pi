@@ -889,6 +889,41 @@ describe("ModelRegistry", () => {
 			expect(registry.find("anthropic", "claude-sonnet-4-6")?.promptCache).toEqual({ short: 300, long: 1800 });
 		});
 
+		test("custom model and model override carry context output limits", async () => {
+			writeRawModelsJson({
+				local: {
+					baseUrl: "http://127.0.0.1:8000/v1",
+					apiKey: "local",
+					api: "openai-completions",
+					models: [
+						{
+							id: "qwen3-local",
+							contextWindow: 5_056,
+							maxTokens: 9_999_999,
+							contextSafetyTokens: 0,
+							contextSafetyRatio: 0,
+							minOutputWithRatioMargin: 32_768,
+							minMaxTokens: 1,
+						},
+					],
+					modelOverrides: {
+						"qwen3-local": { contextSafetyTokens: 256 },
+					},
+				},
+			});
+
+			const registry = await createModelRegistry(authStorage, modelsJsonPath);
+			const model = registry.find("local", "qwen3-local");
+
+			expect(registry.getError()).toBeUndefined();
+			expect(model).toMatchObject({
+				contextSafetyTokens: 256,
+				contextSafetyRatio: 0,
+				minOutputWithRatioMargin: 32_768,
+				minMaxTokens: 1,
+			});
+		});
+
 		// Regression test for https://github.com/earendil-works/pi/issues/9631
 		test("model override deep-merges image resize limits", async () => {
 			writeRawModelsJson({
