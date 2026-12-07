@@ -130,6 +130,26 @@
                     "default": 16384,
                     "description": "Maximum output tokens."
                   },
+                  "contextSafetyTokens": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Fixed token margin left unused when fitting an output limit into the context window."
+                  },
+                  "contextSafetyRatio": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Proportional margin applied to the estimated input when fitting an output limit."
+                  },
+                  "minOutputWithRatioMargin": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Below this much remaining room, use the fixed context margin instead of the ratio margin."
+                  },
+                  "minMaxTokens": {
+                    "type": "number",
+                    "minimum": 1,
+                    "description": "Minimum value sent as the output token limit after fitting it to the context window."
+                  },
                   "samplingParams": {
                     "type": "object",
                     "patternProperties": {
@@ -306,6 +326,26 @@
                       "type": "number",
                       "exclusiveMinimum": 0,
                       "description": "Maximum output tokens."
+                    },
+                    "contextSafetyTokens": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Fixed token margin left unused when fitting an output limit into the context window."
+                    },
+                    "contextSafetyRatio": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Proportional margin applied to the estimated input when fitting an output limit."
+                    },
+                    "minOutputWithRatioMargin": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Below this much remaining room, use the fixed context margin instead of the ratio margin."
+                    },
+                    "minMaxTokens": {
+                      "type": "number",
+                      "minimum": 1,
+                      "description": "Minimum value sent as the output token limit after fitting it to the context window."
                     },
                     "samplingParams": {
                       "type": "object",
